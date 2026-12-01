@@ -241,7 +241,7 @@ Preserve attribute values and element order. Adopted formatter/project rules tak
 
 Use `var` when the right-hand side and context make the type/role clear; otherwise improve the name or use an explicit type. Default to constructor injection and final dependency fields. Follow the project's Lombok policy.
 
-Prefer immutable DTOs where supported; use records only when Java, serialization, and contract requirements fit. Do not expose setters indiscriminately or pass API requests into domain behavior. Preserve the project's nullability/validation system and do not upgrade Java/Spring to use a syntax preference.
+Prefer immutable DTOs where supported; use records only when Java, serialization, and contract requirements fit. Use the [entity creation and encapsulation rules](architecture.md#entity-creation-and-encapsulation); keep service code at the level of creation and business operations instead of field-by-field assembly. Do not expose setters indiscriminately or pass API requests into domain behavior. Preserve the project's nullability/validation system and do not upgrade Java/Spring to use a syntax preference.
 
 Record components default to one per line, indented one level. Put closing `)` on its own line at the declaration indentation. Even an empty body uses separate `) {` and `}` lines:
 

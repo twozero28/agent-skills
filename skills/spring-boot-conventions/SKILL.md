@@ -28,6 +28,7 @@ Do not load the entire bundle for a small change. Each reference owns its detail
 | Task | Read |
 |---|---|
 | Feature implementation or structural change | [Workflow](references/implementation-workflow.md), [Architecture](references/architecture.md) |
+| Entity creation, encapsulation, or state changes | [Entity creation and encapsulation](references/architecture.md#entity-creation-and-encapsulation) |
 | GraphQL schema, DGS resolvers, JPA relationships | [GraphQL and JPA](references/graphql-jpa.md) |
 | Package, DTO, event, or configuration placement | [Package structure](references/package-structure.md) |
 | Class names, interfaces, input reuse, partial updates | [Naming](references/naming.md) |
@@ -52,7 +53,7 @@ Technical entry point: Scheduler / Consumer -> UseCase or Service
 - API code handles transport, input conversion, and responses. It does not access repositories, mutate domain state, or orchestrate independent business services.
 - A UseCase owns execution order, conditions, combined results, and any workflow-wide transaction. It must not inject or call repositories, ORM sessions, SQL executors, or persistence mappers, including read-only ones. Do not add pass-through UseCases.
 - A Service owns one cohesive business responsibility, not one table. It prepares data and authorization context, invokes domain behavior, and persists changes. Orchestrate independent business services in a UseCase; policies and limited technical capabilities are valid collaborators.
-- Domain models or policies own core rules, state transitions, calculations, and invariants from the outset. They do not call repositories, HTTP APIs, or application services. Do not duplicate a useful JPA domain entity merely to remove persistence annotations.
+- Domain models or policies own core rules, state transitions, calculations, and invariants from the outset. Create valid entities through constructors or named factories and change business state through meaningful methods. They do not call repositories, HTTP APIs, or application services. Do not duplicate a useful JPA domain entity merely to remove persistence annotations.
 - Repositories own persistence and mapping. Command-side loading, existence checks, and locking reads belong there; not every SELECT needs a QueryService.
 - QueryService/QueryRepo serve read contracts and enforce access/exposure rules without changing business state. Code-level CQRS does not require another database, event sourcing, or a bus.
 - Cross-feature collaboration uses published application contracts, not another feature's repositories or internal entities. Respect stricter module rules where present.
