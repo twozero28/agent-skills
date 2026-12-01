@@ -8,6 +8,7 @@
 - [When to introduce a UseCase](#when-to-introduce-a-usecase)
 - [Service collaboration](#service-collaboration)
 - [Domain ownership](#domain-ownership)
+- [Entity creation and encapsulation](#entity-creation-and-encapsulation)
 - [Contracts and code-level CQRS](#contracts-and-code-level-cqrs)
 - [Spring Data repository composition](#spring-data-repository-composition)
 - [Joined reads and module boundaries](#joined-reads-and-module-boundaries)
@@ -71,7 +72,7 @@ This does not prohibit a Service from using a policy, validator, clock, encrypti
 
 Put core rules, state transitions, and invariants in domain models or policies immediately; do not wait until they become complex or duplicated. Services obtain data and execution context, invoke the rules, and save the result. Supply externally obtained facts to domain behavior rather than letting the domain call repositories or APIs.
 
-Simple data changes without distinct business rules may use Service + Repo directly. Do not create a state-identical domain copy for data transfer, and do not bypass an existing invariant because an operation looks like CRUD. Model approval and cancellation as business actions, such as `approve()` and `cancel()`, rather than a generic status patch.
+Data records without domain-owned creation or mutation contracts may use Service + Repo directly. Do not create a state-identical domain copy for data transfer. Preserve a domain entity's creation and mutation contracts even when the operation is simple CRUD. Model approval and cancellation as business actions, such as `approve()` and `cancel()`, rather than a generic status patch.
 
 New pure domain types use business values, not HTTP DTOs or generated SQL records. An existing JPA entity may already be a useful domain model; do not automatically remove its annotations or create a duplicate pure object.
 
@@ -79,11 +80,43 @@ New pure domain types use business values, not HTTP DTOs or generated SQL record
 |---|---|
 | Change an existing domain object | Load -> invoke domain behavior -> save |
 | Create a domain object | Prepare Draft/creation values -> construct -> save |
-| Simple direct update without separate rules | Service -> Repo update |
+| Data record without domain-owned creation or mutation contracts | Service -> Repo update |
 
 Do not load a nonexistent object before creating it. Prerequisite checks remain valid. Respect the persistence tool's actual save/dirty-checking contract; do not add redundant `save()` calls to imitate a diagram.
 
 An aggregate is a business consistency boundary, not every reachable JPA or GraphQL object. Keep related objects together when invariants require it, but do not make the entire relational graph one aggregate. Domain checks and concurrent DB protection must agree; see [Transactions](transactions.md#concurrency-and-invariants).
+
+### Entity creation and encapsulation
+
+- Create domain entities through a constructor or named static factory that accepts required creation values and establishes a valid initial business state. Do not construct an empty entity and fill its business fields through sequential assignments or setters in application code.
+- Use a constructor when it expresses creation clearly; use a named factory when it clarifies intent or a distinct creation path. Keep all creation paths subject to the same invariants. Do not introduce a separate factory class merely to wrap construction.
+- Own business defaults and coupled initial values in the creation path. Preserve the project's auditing mechanism; pass trusted actor and time values explicitly when domain behavior needs them, without duplicating audit hooks.
+- Keep business-state changes behind meaningful operations such as `rename()`, `approve()`, and `cancel()`. Keep their rules and related field changes together; prevent callers from bypassing them through setters, generic patches, broad assignment, or mutable collection exposure.
+- Check required preconditions before applying related mutations. Preserve the operation's existing rejection, idempotency, and partial-update semantics; do not add business restrictions solely to make an entity appear behavior-rich.
+- Allow reads for queries, projections, and orchestration. Keep transition decisions with the domain object or policy that owns them instead of reproducing those decisions in callers. Keep DTOs and projections as data contracts without manufacturing domain behavior.
+- Keep mutable entity business fields private by default. Expose only needed reads and behavior; do not add unrestricted setters, Lombok `@Data`/class-level `@Setter`, or builders that bypass creation and mutation rules.
+- For JPA, retain the required public or protected no-argument constructor, preferring protected for ORM-only construction. Preserve field/property access and proxy requirements. Keep ORM reconstruction separate from business creation; do not reset persisted state or emit creation effects when loading.
+
+Avoid service-side assembly:
+
+```java
+var qr = new Qr();
+qr.setName(draft.name());
+qr.setCreatedBy(actorId);
+qr.setUpdatedBy(actorId);
+```
+
+Use a domain-owned creation input and a meaningful change operation:
+
+```java
+var qr = Qr.create(draft, actorId);
+```
+
+```java
+qr.rename(name, actorId);
+```
+
+Keep authorization, required loading, and persistence in the owning Service. Preserve domain-entity creation and mutation contracts even for simple CRUD; use ordinary data construction for DTOs and projections.
 
 ## Contracts and code-level CQRS
 

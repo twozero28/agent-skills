@@ -37,6 +37,16 @@ See [Identity Map and Request Context](https://mikro-orm.io/docs/identity-map).
 - Use a transaction adapter only when the project needs that abstraction. Keep an execution-only adapter limited to transaction/context execution rather than adding unrelated entity-access methods.
 - Define cascade and orphan-removal rules from lifecycle ownership. A convenient relation is insufficient reason to cascade deletion.
 
+## Entity construction and encapsulation
+
+- Use the entity's validating constructor or named factory for business creation. Treat ORM hydration as reconstruction of persisted state; do not overwrite persisted business/audit values or trigger new-entity effects on load.
+- When using `em.create()`, verify its constructor-argument mapping and assignment behavior against the installed version. Pass selected creation values; do not assume it calls a static factory or maps a `Draft` object to constructor arguments automatically.
+- Preserve constructor visibility required by the selected mapping API. Do not force private constructors or introduce `as any` to satisfy a factory convention.
+- Choose field/accessor visibility compatible with metadata, query types, hydration, change tracking, and serialization. Do not replace mapped fields with ECMAScript `#private` fields without verified ORM support. TypeScript `private`/`readonly` does not itself provide runtime protection.
+- Keep persistence access from becoming an application mutation API. Preserve domain methods and existing auditing hooks; do not add public setters or broad assignment merely to simplify fixtures or mapping.
+
+See [Entity constructors](https://mikro-orm.io/docs/entity-constructors), [Defining entities](https://mikro-orm.io/docs/defining-entities), and the installed version's migration notes for constructor visibility requirements.
+
 ## Managed state and flushing
 
 - Register new entities for persistence. Already-loaded managed entities are tracked without repeated `persist` calls.

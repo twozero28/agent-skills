@@ -30,7 +30,7 @@ Read [Code style](references/code-style.md) for every TypeScript implementation 
 
 | Concern | Reference |
 |---|---|
-| Feature boundaries, domain rules, service collaboration, optional CQRS | [Architecture](references/architecture.md) |
+| Feature boundaries, entity creation, encapsulation, domain rules, service collaboration, optional CQRS | [Architecture](references/architecture.md) |
 | File locations, module imports/exports, DI tokens, provider lifetimes | [Module structure](references/module-structure.md) |
 | Vertical readability, naming, types, asynchronous control flow | [Code style](references/code-style.md) |
 | REST, runtime validation, DTOs, partial updates, errors | [API contracts](references/api-contracts.md) |
@@ -46,7 +46,7 @@ Read [Code style](references/code-style.md) for every TypeScript implementation 
 1. **Start with the feature module.** Keep a small feature's controller/resolver and service together, with DTOs and entities where needed. Add responsibility-based subdirectories when they improve navigation. Preserve an adopted layered layout.
 2. **Keep entry points thin.** Handle transport concerns at controllers/resolvers, and delegate business execution to an application provider. Keep repositories, queries, and managed-entity changes out of API handlers.
 3. **Use direct, meaningful dependencies.** A service can use its own ORM repository or EntityManager. Add a custom repository for cohesive persistence behavior and a named UseCase for a substantial workflow. Collaborate across features through published application contracts.
-4. **Model real business rules.** Put invariants and state transitions in domain entities, value objects, or policies. Use plain functions for suitable pure rules. Keep domain behavior independent of transport and I/O; reuse a useful ORM entity without duplicating its state.
+4. **Model real business rules.** Put invariants and state transitions in domain entities, value objects, or policies. Create valid entities through constructors or named factories and change business state through meaningful methods. Use plain functions for suitable pure rules. Keep domain behavior independent of transport and I/O; reuse a useful ORM entity without duplicating its state.
 5. **Separate reads by need.** Keep reads free of business mutations. Use QueryServices, query repositories, or command/query handlers when their contracts or complexity justify them, or when the project already adopts them. Do not add buses or empty read/write pairs by default.
 6. **Use contracts with a purpose.** Prefer `CreateAccountDto`, `UpdateAccountDto`, GraphQL `Input`, and `AccountRepository` names. A feature service may reuse a suitable DTO; introduce a separate application input for a real boundary. Use classes for required runtime metadata and interfaces/type aliases for compile-time contracts.
 7. **Make code read from top to bottom.** Group related statements, separate semantic phases with one blank line, keep exceptional paths shallow, and expand complex expressions into meaningful steps. Follow the formatter without sacrificing visible business flow.
@@ -56,5 +56,6 @@ Read [Code style](references/code-style.md) for every TypeScript implementation 
 
 - Confirm that imports, runtime tokens, configuration, generated schemas, and migration/test discovery match the installed toolchain.
 - Review the diff for unnecessary layers, duplicate DTOs, dense expressions, excessive helper hopping, hidden writes, missing awaits, mutable singleton request state, and exposed internal fields.
+- Check entity creation and changes for service-side field assembly, bypassed invariants, writable collection exposure, and compatibility with ORM construction/hydration.
 - Verify the changed contract at the smallest meaningful boundary. Use real persistence, transport, or GraphQL execution when claiming those paths work.
 - Run relevant existing checks, report their outcomes, and identify unverified behavior. Do not infer runtime correctness from mocked execution or document checks.

@@ -21,6 +21,8 @@ See [Architecture](architecture.md), [Package structure](package-structure.md), 
 - [ ] UseCases do not access Repos, QueryRepos, SQL executors, ORM sessions, or persistence mappers.
 - [ ] Services are cohesive business capabilities; independent-service orchestration is not hidden inside one.
 - [ ] Domain behavior owns core rules/transitions/invariants; listeners/schedulers do not duplicate them.
+- [ ] Entity creation establishes required business state through a constructor or named factory, without application-side setter/assignment sequences.
+- [ ] Business changes preserve invariants through meaningful operations; writable fields/collections, patches, and builders do not bypass them, and ORM reconstruction remains compatible.
 - [ ] Cross-feature calls use published contracts, not internals; package movement does not expose every type.
 - [ ] Read/write intent is clear, command-side SELECTs remain valid, and read paths preserve authorization without mutating business state.
 - [ ] DTOs/interfaces/domain models solve real needs. Equivalent Draft/Patch inputs are reused without API-to-application or application-to-domain dependency inversion.
