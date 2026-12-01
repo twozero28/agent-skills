@@ -1,5 +1,16 @@
 # Architecture and Responsibility Boundaries
 
+## Contents
+
+- [Feature ownership](#feature-ownership)
+- [Responsibilities](#responsibilities)
+- [Operations and orchestration](#operations-and-orchestration)
+- [Domain behavior and persistence](#domain-behavior-and-persistence)
+- [Entity creation and encapsulation](#entity-creation-and-encapsulation)
+- [Reads and commands](#reads-and-commands)
+- [Contracts and collaboration](#contracts-and-collaboration)
+- [Framework references](#framework-references)
+
 ## Feature ownership
 
 Choose the business capability that owns the change before adding classes or folders. Keep its transport, operations, rules, and data access together in one feature module. Preserve the project's established architecture and create only responsibilities needed by the task.
@@ -41,6 +52,38 @@ Use domain-driven design where business concepts, invariants, and consistency bo
 - Respect the persistence mechanism. Explicit-storage code loads, changes, and saves; a Unit of Work tracks managed changes. Avoid redundant `save()` or `persist()` calls on already managed objects.
 - Support concurrency-sensitive invariants with database constraints, version checks, conditional writes, or locks as appropriate. An earlier existence check does not remove a write race.
 - Keep managed mutation within the owning business operation. Returning an entity does not permit API code or another feature to bypass its rules.
+
+## Entity creation and encapsulation
+
+- Create domain entities through a constructor or named static factory that accepts required creation values and establishes a valid initial business state. Do not construct an empty entity and fill its business fields through sequential assignments or setters in application code.
+- Use a constructor when it expresses creation clearly; use a named factory when it clarifies intent or a distinct creation path. Keep all creation paths subject to the same invariants. Do not introduce a separate factory class merely to wrap construction.
+- Own business defaults and coupled initial values in the creation path. Preserve the project's auditing mechanism; pass trusted actor and time values explicitly when domain behavior needs them, without duplicating audit hooks.
+- Keep business-state changes behind meaningful operations such as `rename()`, `approve()`, and `cancel()`. Keep their rules and related field changes together; prevent callers from bypassing them through setters, generic patches, broad assignment, or mutable collection exposure.
+- Check required preconditions before applying related mutations. Preserve the operation's existing rejection, idempotency, and partial-update semantics; do not add business restrictions solely to make an entity appear behavior-rich.
+- Allow reads for queries, projections, and orchestration. Keep transition decisions with the domain object or policy that owns them instead of reproducing those decisions in callers. Keep DTOs and projections as data contracts without manufacturing domain behavior.
+- Restrict externally writable business state using access control and read APIs compatible with the project's persistence mapping. Do not weaken query typing or use casts to hide a mapping incompatibility; follow the ORM-specific rules when present.
+- Preserve domain-entity creation and mutation contracts even for simple CRUD. Keep plain data construction for DTOs and projections, and do not add a state-identical domain copy or a factory layer.
+
+Avoid service-side assembly:
+
+```typescript
+const qr = new Qr();
+qr.name = draft.name;
+qr.createdBy = actorId;
+qr.updatedBy = actorId;
+```
+
+Use a domain-owned creation input and a meaningful change operation:
+
+```typescript
+const qr = Qr.create(draft, actorId);
+```
+
+```typescript
+qr.rename(name, actorId);
+```
+
+Keep required awaits, authorization, loading, and persistence visible in the owning Service or UseCase. Follow the actual ORM save/flush contract.
 
 ## Reads and commands
 

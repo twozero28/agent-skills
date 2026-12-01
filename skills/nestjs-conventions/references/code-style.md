@@ -138,7 +138,7 @@ Use business meaning followed by a recognizable responsibility. Use PascalCase f
 - Treat untrusted values as `unknown` until validated. Do not use `any`, double assertions, non-null assertions, or casts to conceal a missing check.
 - Use definite-assignment declarations only for a verified framework hydration path. Keep runtime DI/schema classes as value imports and use `import type` for compile-time-only references.
 - Use `Pick`, `Omit`, and `Partial` for suitable compile-time contracts. Do not assume they create runtime validation metadata or correctly define a business update.
-- Use object spreads for suitable value construction. Keep domain changes behind meaningful operations; do not spread untrusted DTOs into entities or use broad assignment that changes protected fields.
+- Use object spreads for suitable value construction. Follow the [entity creation and encapsulation rules](architecture.md#entity-creation-and-encapsulation); keep service code at the level of creation and business operations instead of field-by-field assembly. Do not spread untrusted DTOs into entities or use broad assignment that changes protected fields.
 - Follow the project's `type`/`interface` and enum conventions. Choose literal unions for simple finite states when suitable; use a runtime enum or constant object when integration requires runtime values.
 
 See [TypeScript narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html), [classes](https://www.typescriptlang.org/docs/handbook/2/classes.html), and [type-only imports](https://www.typescriptlang.org/docs/handbook/modules/reference#type-only-imports-and-exports).
@@ -160,3 +160,4 @@ See [TypeScript narrowing](https://www.typescriptlang.org/docs/handbook/2/narrow
 - Are long objects, calls, callbacks, and conditions readable after the configured formatter runs?
 - Are types and abstractions clarifying a contract rather than duplicating obvious information?
 - Are required checks, state transitions, persistence boundaries, and awaits visible?
+- Do entity creation and changes use the owning constructor/factory and domain operations without bypassing their rules?
