@@ -1,0 +1,4 @@
+interface:
+  display_name: "React FSD-lite"
+  short_description: "Structure and review Vite and Next.js React frontends"
+  default_prompt: "Use $react-fsd-lite to implement or review this React change with clear slice boundaries, component responsibilities, and CSS ownership."
